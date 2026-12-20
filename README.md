@@ -1,16 +1,21 @@
 # Clip Queue
 
-Сестринский сервис к [Movie Planner](https://movie-planner.ru): очередь YouTube-видео из **твоих** интересов.
+A personal YouTube watch-later library and companion to [Movie Planner](https://movie-planner.ru). Save videos from a link or the Android share menu, organize them by tags and collections, and rediscover related videos from your own library.
 
-- Отдельный репозиторий, отдельная БД, отдельный Railway
-- Никакой общей базы с Movie Planner
-- Веб-кабинет: сохранить по ссылке → главная с рельсами → теги и списки → похожие из своих
-- **Android (Kotlin + Compose):** share из YouTube → Toast «Видео сохранено!» без открытия UI; home + sync плейлистов — см. [`android-app/`](android-app/) и [`docs/14_ANDROID_APP.md`](docs/14_ANDROID_APP.md). Мокапы: [`designs/index.html`](designs/index.html)
+## Product features
 
-## Локально
+- Save and browse a personal video queue.
+- Organize videos using custom lists and tags, with recommendations from the saved library.
+- Explore video detail cards and open videos on YouTube.
+- Share directly from YouTube to the Android app built with Kotlin and Jetpack Compose.
+
+## Stack
+
+Python 3.12, Flask, Gunicorn, a static single-page web application, SQLite for local development and PostgreSQL for production. Clip Queue maintains its own data independently of Movie Planner.
+
+## Local development
 
 ```bash
-cd clip_queue
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -18,36 +23,12 @@ cp .env.example .env
 python -m backend.app
 ```
 
-Открой [http://127.0.0.1:8765](http://127.0.0.1:8765) → **Быстрый вход (dev)**.
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765) and use the development login. Follow the [documentation](docs/) for setup and integrations.
 
-## Railway (отдельный сервис)
+## Android and deployment
 
-1. New Project → Deploy from GitHub → этот репо
-2. Add Plugin → **PostgreSQL** (свой инстанс, не Movie Planner)
-3. Variables:
-   - `SECRET_KEY` — случайная строка
-   - `DATABASE_URL` — из Postgres plugin (Railway подставит)
-   - `DEV_LOGIN=0` на проде
-   - `YOUTUBE_API_KEY` — опционально (без ключа работает oEmbed)
-   - `PUBLIC_ORIGIN=https://<your-domain>`
-4. Healthcheck: `/health`
+- [Android application](android-app/) and [integration documentation](docs/14_ANDROID_APP.md).
+- [Product mockups](designs/index.html).
+- Dockerfile provided for deployment with a dedicated PostgreSQL instance; health check at `/health`.
 
-`Dockerfile` + `railway.json` уже в репо.
-
-## Продукт (MVP)
-
-| Раздел | Что делает |
-|--------|------------|
-| Главная | Рельсы: очередь, недавно, вайб, длительность, каналы, «в это время» |
-| Очередь | Watch Later |
-| Добавить | Paste URL / `?url=` / PWA share_target |
-| Списки + теги | Свои подборки |
-| Карточка `/v/{id}` | Превью, открыть на YT, похожие из библиотеки |
-
-## Стек
-
-Python 3.12 · Flask · Gunicorn · SQLite (local) / Postgres (Railway) · static SPA в `web/`
-
-## Документация
-
-См. [`docs/`](docs/).
+The hosted deployment is being migrated. Local development remains available through the instructions above.
